@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Restores the frozen starting world. Fast, idempotent, deterministic.
+# Pipelines call this through [entry_points] reset in seed.toml.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+PYTHONPATH=src python3 -m bookclub reset

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Regenerates the frozen starting snapshot deterministically.
+# SEED selects the world; the committed snapshot uses SEED=42.
+set -euo pipefail
+cd "$(dirname "$0")"
+SEED="${SEED:-42}"
+python3 - "$SEED" <<'EOF'
+import json, sys
+seed = int(sys.argv[1])
+snapshot = {
+    "clock": {"now": "2026-01-05T09:00:00+00:00"},
+    "events": [],
+    "meta": {"seed": seed, "release": "r0"},
+}
+with open("snapshot.json", "w") as fh:
+    json.dump(snapshot, fh, indent=2, sort_keys=True)
+    fh.write("\n")
+print(f"wrote snapshot.json (seed {seed})")
+EOF

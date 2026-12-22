@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Resets, then runs every test, the unit tests, or the end-to-end suite.
+#   scripts/test        unit, then e2e
+#   scripts/test unit   tests/unit
+#   scripts/test e2e    tests/e2e
+# Pipelines call this through [entry_points] test in seed.toml.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+shopt -s nullglob
+
+target="${1:-all}"
+case "$target" in
+  all)  suites=(tests/unit tests/e2e) ;;
+  unit) suites=(tests/unit) ;;
+  e2e)  suites=(tests/e2e) ;;
+  *)    echo "usage: scripts/test [all|unit|e2e]" >&2; exit 2 ;;
+esac
+
+scripts/reset
+
+found=0
+for suite in "${suites[@]}"; do
+  [[ -d "$suite" ]] || { echo "missing suite: $suite" >&2; exit 1; }
+  if compgen -G "$suite/test_*.py" > /dev/null; then
+    found=1
+    python3 -m unittest discover -s "$suite" -p 'test_*.py' -t .
+  fi
+done
+
+if [[ "$found" -eq 0 ]]; then
+  echo "note: no test files yet (R0 adds the first suites)" >&2
+fi
+exit 0
